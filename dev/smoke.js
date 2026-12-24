@@ -244,6 +244,23 @@ check(
     view.calls().join(' '),
 );
 
+/*
+ * **A canvas app hands an unset whole number over as `0`, never `null`** — the
+ * formula Studio writes for it, and `Blank()` arrives the same way. The clamp
+ * to one row then drew one note of ten.
+ */
+for (const unset of [0, -1]) {
+    const zeroPage = bind({ host: 'canvas', inputs: { pageSize: unset } });
+
+    zeroPage.settle();
+
+    check(
+        `a page size of ${unset} is unset, as a canvas app hands it over: nothing asked for, every note drawn`,
+        zeroPage.calls().filter((call) => call.startsWith('setPageSize')).length === 0 && zeroPage.rows().length === 10,
+        `${zeroPage.rows().length} rows, calls: ${zeroPage.calls().join(' ')}`,
+    );
+}
+
 const overriding = bind({ inputs: { pageSize: 3 } });
 
 overriding.settle();
